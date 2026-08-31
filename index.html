@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>동행 3기 호실 배정</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛏️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#F3F5F3;
+  --card:#FFFFFF;
+  --card-2:#F8FAF8;
+  --ink:#151C1A;
+  --ink-2:#55635F;
+  --ink-3:#8B9895;
+  --line:#E0E5E2;
+  --line-strong:#CBD3CF;
+  --accent:#14584B;
+  --accent-wash:#E8F0ED;
+  --danger:#A4342A;
+  --shadow:0 1px 2px rgba(21,28,26,.05), 0 8px 22px -16px rgba(21,28,26,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#101413;
+    --card:#181D1C;
+    --card-2:#1D2322;
+    --ink:#E9EEEC;
+    --ink-2:#A3B0AC;
+    --ink-3:#71807C;
+    --line:#272F2D;
+    --line-strong:#38423F;
+    --accent:#5CBBA4;
+    --accent-wash:#16302A;
+    --danger:#E8867A;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#101413;
+  --card:#181D1C;
+  --card-2:#1D2322;
+  --ink:#E9EEEC;
+  --ink-2:#A3B0AC;
+  --ink-3:#71807C;
+  --line:#272F2D;
+  --line-strong:#38423F;
+  --accent:#5CBBA4;
+  --accent-wash:#16302A;
+  --danger:#E8867A;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px -18px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-weight:400;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.eyebrow{
+  margin:0;font-family:"IBM Plex Mono","IBM Plex Sans KR",monospace;
+  font-size:12px;letter-spacing:.14em;font-weight:500;color:var(--accent);
+}
+h1{
+  margin:0;font-size:clamp(28px,6vw,38px);font-weight:600;
+  letter-spacing:-.02em;line-height:1.25;color:var(--ink);text-wrap:balance;
+}
+.lede{margin:0;max-width:34em;color:var(--ink-2);font-size:15px;font-weight:300;word-break:keep-all}
+
+/* ── 잠금 화면 ────────────────────────── */
+.gate{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 24px;
+}
+.gate-card{
+  width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;box-shadow:var(--shadow);padding:34px 30px 30px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.gate-card h1{font-size:26px}
+.gate form{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.gate label{font-size:12.5px;font-weight:500;color:var(--ink-2)}
+#code{
+  width:100%;appearance:none;background:var(--card-2);
+  border:1px solid var(--line-strong);border-radius:8px;outline:none;
+  padding:14px 16px;color:var(--ink);
+  font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:500;
+  letter-spacing:.5em;text-indent:.5em;text-align:center;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+#code:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+button{
+  appearance:none;border:0;border-radius:8px;cursor:pointer;
+  background:var(--accent);color:var(--ground);
+  font-family:inherit;font-size:15px;font-weight:600;padding:13px 18px;
+  transition:opacity .15s ease;
+}
+button:hover{opacity:.88}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.msg{margin:0;font-size:13px;font-weight:400;min-height:20px}
+.msg.err{color:var(--danger)}
+.msg.busy{color:var(--ink-3)}
+.gate-note{margin:4px 0 0;font-size:12px;color:var(--ink-3);font-weight:300;word-break:keep-all;line-height:1.75}
+
+/* ── 본문 ─────────────────────────────── */
+.app{display:none}
+.app.on{display:block}
+.wrap{max-width:720px;margin:0 auto;padding:0 24px 80px;display:flex;flex-direction:column;gap:32px}
+header{padding-top:56px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.tally{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tally b{
+  font-size:12.5px;font-weight:400;color:var(--ink-2);
+  background:var(--card);border:1px solid var(--line);
+  padding:4px 11px;border-radius:99px;
+}
+.tally b i{
+  font-style:normal;font-family:"IBM Plex Mono",monospace;font-weight:600;
+  color:var(--ink);font-variant-numeric:tabular-nums;margin-right:5px;
+}
+
+.search label{
+  display:block;font-size:12.5px;font-weight:500;letter-spacing:.02em;
+  color:var(--ink-2);margin-bottom:8px;
+}
+.box{
+  display:flex;align-items:center;gap:11px;
+  background:var(--card);border:1px solid var(--line-strong);border-radius:8px;
+  padding:0 15px;transition:border-color .15s ease, box-shadow .15s ease;
+}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+.box svg{flex:0 0 17px;width:17px;height:17px;stroke:var(--ink-3);fill:none;stroke-width:1.8;stroke-linecap:round}
+.box:focus-within svg{stroke:var(--accent)}
+input[type="search"]{
+  flex:1;min-width:0;appearance:none;-webkit-appearance:none;
+  background:transparent;border:0;outline:none;padding:14px 0;margin:0;
+  color:var(--ink);font-family:inherit;font-size:17px;font-weight:500;
+}
+input[type="search"]::placeholder{color:var(--ink-3);font-weight:400}
+input[type="search"]::-webkit-search-cancel-button{display:none}
+.hint{margin:10px 0 0;font-size:12.5px;color:var(--ink-3);font-weight:300;word-break:keep-all}
+.hint code{
+  font-family:"IBM Plex Mono","IBM Plex Sans KR",monospace;font-size:12px;
+  color:var(--ink-2);background:var(--card-2);border:1px solid var(--line);
+  padding:1px 5px;border-radius:3px;
+}
+
+.results{display:flex;flex-direction:column;gap:10px;min-height:180px}
+.state{
+  border:1px solid var(--line);border-radius:8px;padding:44px 24px;text-align:center;
+  color:var(--ink-3);font-size:14px;font-weight:300;background:var(--card-2);word-break:keep-all;
+}
+.state strong{display:block;font-weight:500;font-size:15px;color:var(--ink-2);margin-bottom:5px}
+.count{margin:0;font-size:12.5px;color:var(--ink-3);font-weight:400}
+
+.row{
+  display:grid;grid-template-columns:96px 1fr;
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.room{
+  background:var(--accent-wash);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 8px;
+}
+.room .num{
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:34px;line-height:1;
+  color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+}
+.room .unit{font-size:11px;letter-spacing:.16em;color:var(--ink-3);margin-top:6px}
+.room.none .num{font-size:14px;font-weight:500;color:var(--ink-2);text-align:center;line-height:1.4;letter-spacing:0}
+
+.who{padding:18px 20px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.who .nm{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em;color:var(--ink);line-height:1.3}
+.who .nm mark{background:var(--accent-wash);color:var(--accent);padding:0 2px;border-radius:2px}
+.who .belong{margin:0;color:var(--ink-2);font-size:13.5px;font-weight:300;word-break:keep-all}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:1px}
+.chip{
+  font-size:11.5px;color:var(--ink-2);border:1px solid var(--line);
+  border-radius:4px;padding:1px 8px;background:var(--card-2);
+}
+.mates{border-top:1px solid var(--line);margin-top:5px;padding-top:10px;font-size:13px;color:var(--ink-2);font-weight:300}
+.mates em{font-style:normal;color:var(--ink-3);font-size:11.5px;letter-spacing:.06em;display:block;margin-bottom:4px}
+.mates span{color:var(--ink);font-weight:400}
+
+.board summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;
+  font-size:14.5px;font-weight:500;color:var(--ink);
+  padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.board summary::-webkit-details-marker{display:none}
+.board summary::after{content:"＋";margin-left:auto;color:var(--ink-3);font-size:16px;line-height:1}
+.board[open] summary::after{content:"－"}
+.board summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.grid{display:grid;gap:9px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(206px,1fr))}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px 14px}
+.cell h3{margin:0 0 7px;display:flex;align-items:baseline;gap:6px;font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.cell h3 b{
+  font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:17px;
+  font-weight:600;font-variant-numeric:tabular-nums;
+}
+.cell h3 small{margin-left:auto;font-size:11.5px;font-weight:400;color:var(--ink-3)}
+.cell ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 9px}
+.cell li{font-size:13px;color:var(--ink-2);font-weight:300}
+
+footer{
+  border-top:1px solid var(--line);padding-top:16px;
+  font-size:12px;color:var(--ink-3);font-weight:300;line-height:1.85;word-break:keep-all;
+}
+footer b{font-weight:500;color:var(--ink-2)}
+footer a{color:var(--ink-3);text-decoration:underline;text-underline-offset:2px}
+
+@media (max-width:520px){
+  .row{grid-template-columns:78px 1fr}
+  .room .num{font-size:27px}
+  .who{padding:15px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <p class="eyebrow">국세청 동행 3기 · 태안</p>
+    <h1>호실 배정</h1>
+    <p class="lede">참가자 확인용 페이지입니다. 안내받은 4자리 코드를 입력해 주세요.</p>
+    <form id="gateForm" novalidate>
+      <label for="code">확인 코드</label>
+      <input id="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12"
+             autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="gateMsg">
+      <button type="submit" id="gateBtn">확인</button>
+      <p class="msg" id="gateMsg" role="status"></p>
+    </form>
+    <p class="gate-note">코드를 모르시면 운영진에게 문의해 주세요. 명단은 암호화되어 저장되며, 코드를 입력해야 확인할 수 있습니다.</p>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">국세청 동행 3기 · 태안</p>
+      <h1>호실 배정</h1>
+      <p class="lede">성함을 검색하면 배정된 호실과 같은 방을 쓰는 분들을 확인할 수 있습니다.</p>
+      <div class="tally">
+        <b id="tParticipants"><i>—</i>참가자</b>
+        <b id="tRooms"><i>—</i>호실</b>
+        <b id="tStaff"><i>—</i>운영진</b>
+      </div>
+    </header>
+
+    <section class="search">
+      <label for="q">이름 검색</label>
+      <div class="box">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 17 17"></path></svg>
+        <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="성함을 입력하세요" aria-describedby="hint">
+      </div>
+      <p class="hint" id="hint">초성(<code>ㄱㅈㅇ</code>), 소속 세무서(<code>마포</code>), 호실 번호(<code>12</code>)로도 검색됩니다.</p>
+    </section>
+
+    <section class="results" id="results" aria-live="polite"></section>
+
+    <details class="board">
+      <summary>호실 전체 배정표</summary>
+      <div class="grid" id="grid"></div>
+    </details>
+
+    <footer>
+      출처 <b>국세청_동행 3기_참여명단</b> · 태안 시트 기준.<br>
+      개인정보 보호를 위해 연락처는 이 페이지에 담지 않았습니다. 배정이 다르면 운영진에게 알려 주세요.
+    </footer>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const VAULT = {"salt":"rdnSvLkcfq8THEAXtNLXhw==","iv":"b12oDDkbpTREtnT7HsYIOQ==","ct":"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","tag":"JLij/6rnzD0YON2FUSlIViD0vXIBUemM6n7YULXdoBQ=","iter":600000};
+
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const eq = (a, b) => {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
+  return d === 0;
+};
+
+async function unlock(code){
+  const salt = b64(VAULT.salt), iv = b64(VAULT.iv), ct = b64(VAULT.ct), tag = b64(VAULT.tag);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits(
+    { name:"PBKDF2", salt, iterations:VAULT.iter, hash:"SHA-256" }, base, 512));
+
+  const macKey = await crypto.subtle.importKey("raw", bits.slice(32), { name:"HMAC", hash:"SHA-256" }, false, ["sign"]);
+  const payload = new Uint8Array(iv.length + ct.length);
+  payload.set(iv, 0); payload.set(ct, iv.length);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", macKey, payload));
+  if (!eq(mac, tag)) return null;
+
+  const aesKey = await crypto.subtle.importKey("raw", bits.slice(0, 32), { name:"AES-CBC" }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name:"AES-CBC", iv }, aesKey, ct);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ── 검색 ─────────────────────────────── */
+const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const CHO_SET = new Set(CHO.concat(["ㄳ","ㄵ","ㄶ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅄ"]));
+
+function toCho(str){
+  let out = "";
+  for (const ch of str){
+    const c = ch.charCodeAt(0) - 0xAC00;
+    out += (c >= 0 && c <= 11171) ? CHO[Math.floor(c / 588)] : ch;
+  }
+  return out;
+}
+const isChoQuery = q => q.length > 0 && [...q].every(ch => CHO_SET.has(ch));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let PEOPLE = [], rooms = new Map(), roomKeys = [];
+
+function build(data){
+  PEOPLE = data;
+  PEOPLE.forEach(p => { p.cho = toCho(p.n); p.bcho = toCho(p.b); });
+  rooms = new Map();
+  PEOPLE.forEach(p => {
+    if (!p.r) return;
+    if (!rooms.has(p.r)) rooms.set(p.r, []);
+    rooms.get(p.r).push(p);
+  });
+  roomKeys = [...rooms.keys()].sort((a, b) => a - b);
+
+  document.getElementById("tParticipants").innerHTML = "<i>" + PEOPLE.filter(p => !p.s).length + "</i>참가자";
+  document.getElementById("tRooms").innerHTML = "<i>" + roomKeys.length + "</i>호실";
+  document.getElementById("tStaff").innerHTML = "<i>" + PEOPLE.filter(p => p.s).length + "</i>운영진";
+
+  document.getElementById("grid").innerHTML = roomKeys.map(r => {
+    const list = rooms.get(r);
+    const gs = [...new Set(list.map(p => p.g).filter(Boolean))];
+    return '<div class="cell"><h3><b>' + esc(r) + "</b>호실<small>" +
+      (gs.length === 1 ? esc(gs[0]) + " · " : "") + list.length + "명</small></h3><ul>" +
+      list.map(p => "<li>" + esc(p.n) + "</li>").join("") + "</ul></div>";
+  }).join("");
+}
+
+function highlight(name, q){
+  if (!q || q.length >= name.length) return esc(name);
+  const i = isChoQuery(q) ? toCho(name).indexOf(q) : name.indexOf(q);
+  return i < 0 ? esc(name)
+    : esc(name.slice(0, i)) + "<mark>" + esc(name.slice(i, i + q.length)) + "</mark>" + esc(name.slice(i + q.length));
+}
+
+function search(raw){
+  const q = raw.replace(/\s+/g, "");
+  if (!q) return { q, hits: [] };
+  const roomQ = q.match(/^(\d{1,2})(호실?)?$/);
+  if (roomQ && rooms.has(String(Number(roomQ[1])))) {
+    const key = String(Number(roomQ[1]));
+    return { q, hits: rooms.get(key), byRoom: key };
+  }
+  const cho = isChoQuery(q);
+  const hits = PEOPLE.filter(p => cho
+    ? (p.cho.includes(q) || p.bcho.includes(q))
+    : (p.n.includes(q) || p.b.replace(/\s/g, "").includes(q)));
+  return { q, hits };
+}
+
+function rowHTML(p, q){
+  const mates = p.r ? rooms.get(p.r).filter(m => m !== p) : [];
+  const chips = [];
+  if (p.k) chips.push('<span class="chip">' + esc(p.k) + "</span>");
+  if (p.g) chips.push('<span class="chip">' + esc(p.g) + "</span>");
+  return '<article class="row">' +
+    '<div class="room' + (p.r ? "" : " none") + '">' +
+      (p.r
+        ? '<div class="num">' + esc(p.r) + '</div><div class="unit">호실</div>'
+        : '<div class="num">별도 배정</div>') +
+    "</div>" +
+    '<div class="who">' +
+      '<h2 class="nm">' + highlight(p.n, q) + "</h2>" +
+      (p.b ? '<p class="belong">' + esc(p.b) + "</p>" : "") +
+      (chips.length ? '<div class="chips">' + chips.join("") + "</div>" : "") +
+      (mates.length
+        ? '<div class="mates"><em>같은 방</em><span>' + mates.map(m => esc(m.n)).join(", ") + "</span></div>"
+        : (p.r ? '<div class="mates"><em>같은 방</em><span>혼자 쓰는 방입니다</span></div>' : "")) +
+    "</div></article>";
+}
+
+const resultsEl = document.getElementById("results");
+
+function render(raw){
+  const { q, hits, byRoom } = search(raw);
+  if (!q){
+    resultsEl.innerHTML = '<div class="state"><strong>성함을 입력해 주세요</strong>배정된 호실과 같은 방을 쓰는 분들이 표시됩니다.</div>';
+    return;
+  }
+  if (!hits.length){
+    resultsEl.innerHTML = '<div class="state"><strong>검색 결과가 없습니다</strong>“' + esc(raw.trim()) + '”와 일치하는 이름이 없습니다. 띄어쓰기 없이 성함을 다시 확인해 주세요.</div>';
+    return;
+  }
+  const head = byRoom
+    ? '<p class="count">' + esc(byRoom) + "호실 · " + hits.length + "명</p>"
+    : (hits.length > 1 ? '<p class="count">' + hits.length + "명 · 소속으로 본인을 확인하세요</p>" : "");
+  resultsEl.innerHTML = head + hits.slice(0, 30).map(p => rowHTML(p, byRoom ? "" : q)).join("");
+}
+
+/* ── 잠금 해제 흐름 ───────────────────── */
+const gate = document.getElementById("gate");
+const app = document.getElementById("app");
+const form = document.getElementById("gateForm");
+const codeEl = document.getElementById("code");
+const btn = document.getElementById("gateBtn");
+const msg = document.getElementById("gateMsg");
+
+function setMsg(text, kind){ msg.textContent = text; msg.className = "msg" + (kind ? " " + kind : ""); }
+
+function open(data){
+  build(data);
+  gate.style.display = "none";
+  app.classList.add("on");
+  const input = document.getElementById("q");
+  input.addEventListener("input", () => render(input.value));
+  render("");
+  if (!matchMedia("(hover: none)").matches) input.focus();
+}
+
+async function attempt(code, silent){
+  if (!code) return false;
+  btn.disabled = true;
+  setMsg("확인 중…", "busy");
+  try {
+    const data = await unlock(code);
+    if (!data){
+      if (!silent) setMsg("코드가 올바르지 않습니다.", "err");
+      else setMsg("", "");
+      btn.disabled = false;
+      return false;
+    }
+    try { sessionStorage.setItem("dh3", code); } catch (e) {}
+    open(data);
+    return true;
+  } catch (e) {
+    setMsg("확인 중 문제가 발생했습니다. 새로고침 후 다시 시도해 주세요.", "err");
+    btn.disabled = false;
+    return false;
+  }
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  attempt(codeEl.value.trim(), false);
+});
+codeEl.addEventListener("input", () => { if (msg.classList.contains("err")) setMsg("", ""); });
+
+(async function init(){
+  if (!window.crypto || !crypto.subtle){
+    setMsg("이 브라우저에서는 열 수 없습니다. https 주소로 접속해 주세요.", "err");
+    btn.disabled = true;
+    return;
+  }
+  let saved = null;
+  try { saved = sessionStorage.getItem("dh3"); } catch (e) {}
+  if (saved && await attempt(saved, true)) return;
+  codeEl.focus();
+})();
+</script>
+</body>
+</html>
